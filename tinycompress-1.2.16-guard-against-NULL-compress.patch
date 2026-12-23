@@ -1,0 +1,21 @@
+diff -rupN tinycompress-1.2.16.old/src/lib/compress.c tinycompress-1.2.16/src/lib/compress.c
+--- tinycompress-1.2.16.old/src/lib/compress.c	2026-06-01 10:04:29.000000000 +0200
++++ tinycompress-1.2.16/src/lib/compress.c	2026-12-23 14:29:05.532222624 +0100
+@@ -78,6 +78,8 @@ extern struct compress_ops compress_hw_o
+ 
+ const char *compress_get_error(struct compress *compress)
+ {
++	if (!compress)
++		return "compress device not opened";
+ 	return compress->ops->get_error(compress->data);
+ }
+ 
+@@ -193,6 +195,8 @@ struct compress *compress_open_by_name(c
+ 
+ void compress_close(struct compress *compress)
+ {
++	if (!compress)
++		return;
+ 	compress->ops->close(compress->data);
+ 	if (compress->dl_hdl)
+ 		dlclose(compress->dl_hdl);

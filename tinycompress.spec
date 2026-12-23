@@ -1,46 +1,59 @@
-%define major		0
-%define libname		%mklibname %{name} %{major}
-%define libname_devel	%mklibname %{name} -d
+%define	major		0
+%define	libname		%mklibname %{name} %{major}
+%define	libname_devel	%mklibname %{name} -d
 
+Summary:	User space Interface to Kernel ALSA Compressed Audio APIs
 Name:		tinycompress
 Version:	1.2.16
-Release:	2
-Summary:	Userspace Interface to Kernel ALSA Compressed Audio APIs
+Release:	3
+License:	BSD-1-Clause and LGPL-2.1-or-later
 Group:		Sound/Utilities
-License:	BSD and LGPLv2
-URL:		https://github.com/alsa-project/tinycompress
-Source0:	ftp://ftp.alsa-project.org/pub/tinycompress/%{name}-%{version}.tar.bz2
+Url:	https://github.com/alsa-project/tinycompress
+Source0:	https://github.com/alsa-project/tinycompress/archive/refs/tags/%{name}-%{version}.tar.bz2
+Patch0:	tinycompress-1.2.16-fix-OOB-read.patch
+Patch1:	tinycompress-1.2.16-guard-against-NULL-compress.patch
 BuildRequires:	autoconf
 BuildRequires:	automake
-BuildRequires:	libtool-base
-BuildRequires:	slibtool
-BuildRequires:	make
-BuildRequires:	pkgconfig(alsa)
 BuildRequires:	kernel-headers
+BuildRequires:	libtool-base
+BuildRequires:	make
+BuildRequires:	slibtool
+BuildRequires:	pkgconfig(alsa)
+BuildRequires:	pkgconfig(libavcodec)
+BuildRequires:	pkgconfig(libavformat)
+BuildRequires:	pkgconfig(libavutil)
 
 %description
-Userspace library for anyone who wants to use the ALSA compressed APIs
-introduced in Linux 3.3
+User space library for anyone who wants to use the ALSA compressed APIs
+introduced in Linux 3.3. This library provides the APIs to open an ALSA
+compressed device and read/write compressed data like MP3 etc to it.
+This also includes a utility command line player (cplay) which demonstrates
+the usage of this API. Currently this contains support for playing the mp3
+format.
 
-This library provides the APIs to open a ALSA compressed device and read/write
-compressed data like MP3 etc to it.
+%files
+%{_bindir}/cplay
+%{_bindir}/crecord
+%{_bindir}/sofprobeclient
 
-This also includes a utility command line player (cplay) which demonstrates 
-the usage of this API. Currently this contains support for playing the mp3 format
+#-----------------------------------------------------------------------------
 
 %package -n %{libname}
-Summary:	Userspace Interface to Kernel ALSA Compressed Audio APIs
+Summary:	User space Interface to Kernel ALSA Compressed Audio APIs
 Group:		System/Libraries
 
 %description -n %{libname}
-Userspace library for anyone who wants to use the ALSA compressed APIs
-introduced in Linux 3.3
+User space library for anyone who wants to use the ALSA compressed APIs
+introduced in Linux 3.3. This library provides the APIs to open an ALSA
+compressed device and read/write compressed data like MP3 etc to it.
+This package contains the actual library.
 
-This library provides the APIs to open a ALSA compressed device and read/write
-compressed data like MP3 etc to it.
+%files -n %{libname}
+%license COPYING
+%doc README
+%{_libdir}/lib%{name}.so.%{major}{,.*}
 
-This also includes a utility command line player (cplay) which demonstrates 
-the usage of this API. Currently this contains support for playing the mp3 format
+#-----------------------------------------------------------------------------
 
 %package -n %{libname_devel}
 Summary:	Headers and libraries for %{name} development
@@ -49,14 +62,23 @@ Provides:	%{name}-devel = %{version}-%{release}
 Requires:	%{libname} = %{version}-%{release}
 
 %description -n %{libname_devel}
-Development files for %{name}
+This package contains the development files for %{name}.
+
+%files -n %{libname_devel}
+%{_includedir}/%{name}*
+%{_libdir}/lib%{name}.so
+%{_libdir}/pkgconfig/%{name}.pc
+
+#-----------------------------------------------------------------------------
 
 %prep
-%setup -q
+%autosetup -p1
+
 
 %build
 %configure --disable-static
 %make_build
+
 
 %install
 %make_install
@@ -64,20 +86,6 @@ Development files for %{name}
 #Remove libtool archives.
 find %{buildroot} -name '*.la' -delete
 
+
 %check
 make check
-
-%files -n %{libname}
-%license COPYING
-%doc README
-%{_libdir}/lib%{name}.so.%{major}{,.*}
-
-%files -n %{libname_devel}
-%{_includedir}/tinycompress*
-%{_libdir}/*.so
-%{_libdir}/pkgconfig/tinycompress.pc
-
-%files
-%{_bindir}/cplay
-%{_bindir}/crecord
-%{_bindir}/sofprobeclient
